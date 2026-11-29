@@ -13,6 +13,8 @@ github.com/matthijsvis/theas-monitor (branch `main`). Alle wijzigingen aan de pl
 - `feedback.php`, `assets/feedback.js`: balk op de website (Live/Lokaal, *Pagina bewerken*, *Iets melden*) en widget
   *Vraag aan Verymooi* in wp-admin; het dashboard haalt de meldingen op (`GET /feedback`, `POST /feedback/ack`).
 - `site-editor.php`, `assets/site-editor.js`: waarschuwing bij *Site bewerken* (blokthema's): alleen header en footer.
+- `visits.php`: bezoekers tellen zonder cookies (script in `wp_footer` → openbare route `POST /hit`; dagcodes in de tabel
+  `{prefix}theas_monitor_visits`, totalen per dag in de optie `theas_monitor_visits`; veld `visits` in `/status`).
 - `admin-menu.php`: beheermenu met "Overig" (Dashboard, berichttypes, dan de rest ingeklapt).
 - `updater.php`: updates via GitHub-releases (`Update URI` + filter `update_plugins_github.com`).
 - `.github/workflows/release.yml`: bij een tag `v*` de zip `theas-monitor.zip` bouwen en een release publiceren.
@@ -34,7 +36,8 @@ github.com/matthijsvis/theas-monitor (branch `main`). Alle wijzigingen aan de pl
 
 - Geen geheimen in de code: het gedeelde geheim staat alleen in de database van de site en van het dashboard.
 - Elke nieuwe REST-route voor het dashboard blijft achter `permission_callback => 'theas_monitor_verify'` (HMAC-handtekening).
-  Uitzondering: `POST /feedback/new` voor ingelogde gebruikers van de website zelf (REST-nonce, `is_user_logged_in`).
+  Uitzonderingen: `POST /feedback/new` voor ingelogde gebruikers van de website zelf (REST-nonce, `is_user_logged_in`) en
+  `POST /hit` (openbaar; hoogt alleen de bezoekersteller op, geeft niets terug).
 - De naam is Verymooi Monitor; slug, map, opties, functies en routes heten nog `theas-monitor`/`theas_monitor`. Niet
   hernoemen: daar hangen updates, koppelingen en het dashboard aan.
 - De velden van `theas_monitor_status()` worden gelezen door het dashboard in het verymooi-project

@@ -1,7 +1,7 @@
 # Verymooi Monitor
 
 WordPress-plugin die het Verymooi-dashboard (verymooi.nl) de status van een website geeft: versies, updates,
-Site Health, fouten, SEO van binnenuit, en een eenmalige inloglink voor wp-admin.
+Site Health, fouten, SEO van binnenuit, bezoekers, en een eenmalige inloglink voor wp-admin.
 
 ## Installeren
 
@@ -35,6 +35,15 @@ kan met `add_filter( 'theas_monitor_login_style', '__return_false' );`.
 - Het Verymooi-dashboard haalt alles elk kwartier op (ondertekend) en toont het bij de website. Vragen gaan direct
   per mail naar de beheerder, fouten en wensen elke nacht om 0:00 in één mail.
 - Uitzetten per website bij *Instellingen → Verymooi Monitor*.
+
+## Bezoekers
+
+De plugin telt bezoekers voor het Verymooi-dashboard, zonder cookies en zonder persoonsgegevens. Elke pagina stuurt na
+het laden één signaal (ook als de pagina uit een cache komt). Een bezoeker is een anonieme code uit IP-adres en browser,
+met een geheim dat elke dag wisselt: dezelfde bezoeker telt één keer per dag, elke pagina als paginaweergave. Robots,
+ingelogde gebruikers en de wachtwoordpagina tellen niet mee. Na een dag blijven alleen de totalen over. Het dashboard
+toont per website de bezoekers per maand en een tijdlijn, en op de startpagina het totaal van de afgelopen maand.
+Uitzetten bij *Instellingen → Verymooi Monitor* (of met het filter `theas_monitor_count`).
 
 ## Site bewerken
 

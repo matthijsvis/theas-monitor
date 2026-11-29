@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Verymooi Monitor
- * Description: Geeft het Verymooi-dashboard (verymooi.nl) de status van deze website (versies, updates, Site Health, fouten, SEO) en een eenmalige inloglink voor wp-admin. Alleen bereikbaar met een ondertekend verzoek. Kan de hele website afschermen met een wachtwoord, en ingelogde gebruikers kunnen fouten melden en vragen stellen.
+ * Description: Geeft het Verymooi-dashboard (verymooi.nl) de status van deze website (versies, updates, Site Health, fouten, SEO, bezoekers) en een eenmalige inloglink voor wp-admin. Alleen bereikbaar met een ondertekend verzoek. Kan de hele website afschermen met een wachtwoord, en ingelogde gebruikers kunnen fouten melden en vragen stellen.
  * Version: 1.8.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -30,6 +30,7 @@ require __DIR__ . '/login.php';
 require __DIR__ . '/admin-menu.php';
 require __DIR__ . '/feedback.php';
 require __DIR__ . '/site-editor.php';
+require __DIR__ . '/visits.php';
 
 register_activation_hook( __FILE__, 'theas_monitor_secret' );
 
@@ -158,6 +159,7 @@ function theas_monitor_status(): array {
 		'auto_core'   => (string) get_site_option( 'auto_update_core_major', '' ),
 		'seo'         => theas_monitor_seo(),
 		'content'     => theas_monitor_content(),
+		'visits'      => theas_monitor_visits(),
 	);
 }
 
@@ -386,6 +388,7 @@ function theas_monitor_settings_page(): void {
 	if ( isset( $_POST['theas_monitor_save'] ) && check_admin_referer( 'theas_monitor' ) ) {
 		update_option( 'theas_monitor_sso', empty( $_POST['sso'] ) ? 0 : 1, false );
 		update_option( 'theas_monitor_user', absint( $_POST['user'] ?? 0 ), false );
+		update_option( 'theas_monitor_count', empty( $_POST['count'] ) ? 0 : 1, false );
 		update_option( 'theas_monitor_feedback', array( 'button' => ! empty( $_POST['feedback_button'] ), 'widget' => ! empty( $_POST['feedback_widget'] ) ) );
 		$gate_saved = theas_monitor_gate_save( array(
 			'enabled'  => ! empty( $_POST['gate'] ),
@@ -486,6 +489,22 @@ function theas_monitor_settings_page(): void {
 				<tr>
 					<th scope="row">Vraag op het dashboard</th>
 					<td><label><input type="checkbox" name="feedback_widget" value="1" <?php checked( $feedback['widget'] ); ?>> Widget <em>Vraag aan Verymooi</em> op het dashboard van wp-admin</label></td>
+				</tr>
+			</table>
+			<h2>Bezoekers</h2>
+			<p>Telt bezoekers zonder cookies en zonder persoonsgegevens: elke bezoeker telt één keer per dag, robots en ingelogde gebruikers tellen niet mee. De cijfers staan in het Verymooi-dashboard.</p>
+			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row">Tellen</th>
+					<td>
+						<label><input type="checkbox" name="count" value="1" <?php checked( get_option( 'theas_monitor_count', 1 ) ); ?>> Bezoekers tellen</label>
+						<?php
+						$visits = theas_monitor_visits();
+						$today  = end( $visits['days'] );
+						$month  = array_sum( array_map( fn( $d ) => $d[1], array_slice( $visits['days'], -30 ) ) );
+						?>
+						<p class="description"><?php echo esc_html( sprintf( 'Vandaag %d bezoekers (%d paginaweergaven), de laatste 30 dagen %d. Geteld sinds %s.', $today[1], $today[2], $month, wp_date( 'j F Y', strtotime( $visits['since'] ) ) ) ); ?></p>
+					</td>
 				</tr>
 			</table>
 			<?php submit_button( 'Opslaan', 'primary', 'theas_monitor_save' ); ?>
