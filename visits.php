@@ -148,5 +148,7 @@ add_action( 'wp_footer', function () {
 		return;
 	}
 	$url = wp_json_encode( rest_url( 'theas-monitor/v1/hit' ) );
-	echo "<script>(function(){var n=navigator,d=document,u={$url};if(n.webdriver||/bot|crawl|spider|lighthouse|headless/i.test(n.userAgent))return;function s(){try{if(!(n.sendBeacon&&n.sendBeacon(u)))fetch(u,{method:'POST',keepalive:true});}catch(e){}}if(d.visibilityState==='prerender'){d.addEventListener('visibilitychange',function f(){if(d.visibilityState!=='prerender'){d.removeEventListener('visibilitychange',f);s();}});}else{s();}})();</script>\n"; // phpcs:ignore -- vaste tekst, adres via wp_json_encode
+	// nowprocket en de andere kenmerken: optimalisatieplugins (WP Rocket, Autoptimize, LiteSpeed, Cloudflare) laten het
+	// script dan staan; anders draait het pas na een klik of scroll en tellen bezoekers die meteen weggaan niet mee.
+	echo "<script nowprocket data-no-optimize=\"1\" data-no-defer=\"1\" data-cfasync=\"false\">(function(){var n=navigator,d=document,u={$url};if(n.webdriver||/bot|crawl|spider|lighthouse|headless/i.test(n.userAgent))return;function s(){try{if(!(n.sendBeacon&&n.sendBeacon(u)))fetch(u,{method:'POST',keepalive:true});}catch(e){}}if(d.visibilityState==='prerender'){d.addEventListener('visibilitychange',function f(){if(d.visibilityState!=='prerender'){d.removeEventListener('visibilitychange',f);s();}});}else{s();}})();</script>\n"; // phpcs:ignore -- vaste tekst, adres via wp_json_encode
 }, 100 );
