@@ -45,6 +45,14 @@ ingelogde gebruikers en de wachtwoordpagina tellen niet mee. Na een dag blijven 
 toont per website de bezoekers per maand en een tijdlijn, en op de startpagina het totaal van de afgelopen maand.
 Uitzetten bij *Instellingen → Verymooi Monitor* (of met het filter `theas_monitor_count`).
 
+## Tijdelijk wachtwoord
+
+Bij *Gebruikers → bewerken* (en bij een nieuwe gebruiker) staat het vinkje *Deze gebruiker heeft een tijdelijk
+wachtwoord*. Alleen de eigenaar van Verymooi ziet en wijzigt dat vinkje. Een gebruiker met het vinkje gaat na het
+inloggen meteen naar zijn profiel om een eigen wachtwoord in te stellen, en ziet in wp-admin (ook in de editor) een
+melding die niet weg te klikken is. Zodra hij zelf een nieuw wachtwoord heeft ingesteld (profiel of *Wachtwoord
+vergeten*), gaat het vinkje vanzelf uit. Verandert iemand anders zijn wachtwoord, dan blijft het staan.
+
 ## Site bewerken
 
 Bij een blokthema toont een klik op *Site bewerken* (adminbalk) of *Weergave → Editor* eerst een waarschuwing: bewerk

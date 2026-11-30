@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Verymooi Monitor
- * Description: Geeft het Verymooi-dashboard (verymooi.nl) de status van deze website (versies, updates, Site Health, fouten, SEO, bezoekers) en een eenmalige inloglink voor wp-admin. Alleen bereikbaar met een ondertekend verzoek. Kan de hele website afschermen met een wachtwoord, en ingelogde gebruikers kunnen fouten melden en vragen stellen.
+ * Description: Geeft het Verymooi-dashboard (verymooi.nl) de status van deze website (versies, updates, Site Health, fouten, SEO, bezoekers) en een eenmalige inloglink voor wp-admin. Alleen bereikbaar met een ondertekend verzoek. Kan de hele website afschermen met een wachtwoord, ingelogde gebruikers kunnen fouten melden en vragen stellen, en gebruikers met een tijdelijk wachtwoord moeten dat eerst wijzigen.
  * Version: 1.9.1
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -31,6 +31,7 @@ require __DIR__ . '/admin-menu.php';
 require __DIR__ . '/feedback.php';
 require __DIR__ . '/site-editor.php';
 require __DIR__ . '/visits.php';
+require __DIR__ . '/temp-password.php';
 
 register_activation_hook( __FILE__, 'theas_monitor_secret' );
 
