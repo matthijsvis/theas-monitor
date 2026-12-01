@@ -31,6 +31,8 @@ kan met `add_filter( 'theas_monitor_login_style', '__return_false' );`.
   editor van wat je bekijkt) en *Iets melden*. Met *Iets melden* zet je fouten, wensen en vragen op een lijst (*Toevoegen*, ook over meerdere pagina's) en stuur je ze samen
   (*Versturen*), elk met desgewenst een gekozen element op de pagina en een schermafbeelding (kiezen, plakken of erin
   slepen; de knop legt uit hoe je er een maakt op je eigen systeem en in je browser).
+  Op een telefoon (smaller dan 600 pixels) is de balk eerst een klein rond knopje; tik erop om hem open te klappen, en
+  op × of ergens op de pagina om hem weer dicht te doen.
 - **In wp-admin** staat op het dashboard de widget *Vraag aan Verymooi*.
 - Het Verymooi-dashboard haalt alles elk kwartier op (ondertekend) en toont het bij de website. Vragen gaan direct
   per mail naar de beheerder, fouten en wensen elke nacht om 0:00 in één mail.

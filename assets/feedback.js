@@ -1,7 +1,9 @@
 /**
  * Balk voor ingelogde gebruikers (Verymooi Monitor). Rechtsonder een balk die je kunt verslepen (de plek wordt
  * onthouden). Bovenin staat waar je bent ("Live · voorkant van de website", of Lokaal/Test), daaronder twee knoppen:
- * "Pagina bewerken" (de editor van wat je bekijkt, als dat kan) en "Iets melden".
+ * "Pagina bewerken" (de editor van wat je bekijkt, als dat kan) en "Iets melden". Op een smal scherm (telefoon) is de
+ * balk eerst een klein rond knopje (met het statusbolletje en het aantal verzoekpunten); tik erop om hem open te klappen,
+ * en op × of ergens op de pagina om hem weer dicht te doen.
  *
  * "Iets melden" opent een venster: soort (fout, wens, vraag), bericht, een element op de pagina kiezen (oranje kader)
  * en een schermafbeelding toevoegen: kiezen, plakken of erin slepen. De knop Schermafbeelding legt uit hoe je er een
@@ -26,6 +28,7 @@
 	const MAX = 20;
 	const svg = (paths) => '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
 	const ICON_CHAT = svg('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/><path d="M12 8v4.5M12 15.5v.01"/>');
+	const ICON_MORE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg>';
 	const ICON_EDIT = svg('<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/>');
 	const ENV = { live: 'Live', staging: 'Test', local: 'Lokaal' }[cfg.env] || 'Live';
 	const ENV_TITLE = {
@@ -53,7 +56,7 @@
 		+ '.env { display: flex; align-items: center; gap: 7px; padding: 1px 3px 0; font-size: 12px; line-height: 16px; color: rgba(245,244,239,.7); white-space: nowrap; }'
 		+ '.env strong { color: #f5f4ef; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }'
 		+ '.dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #3ecf8e; box-shadow: 0 0 0 3px rgba(62,207,142,.25); }'
-		+ '.env--local .dot, .env--staging .dot { background: #ffb347; box-shadow: 0 0 0 3px rgba(255,179,71,.25); }'
+		+ '.env--local .dot, .env--staging .dot, .fab--local .dot, .fab--staging .dot { background: #ffb347; box-shadow: 0 0 0 3px rgba(255,179,71,.25); }'
 		+ '.btns { display: flex; gap: 6px; }'
 		+ '.btn { position: relative; flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 0 12px; border: 0; border-radius: 10px; background: rgba(245,244,239,.12); color: #f5f4ef;'
 		+ ' font: 600 13px/1 ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-decoration: none; white-space: nowrap; cursor: pointer; -webkit-user-drag: none; }'
@@ -62,6 +65,17 @@
 		+ '.btn[aria-expanded="true"] { background: #f5f4ef; color: #1a1614; }'
 		+ '.btn svg { flex: none; }'
 		+ '.badge { position: absolute; top: -7px; right: -7px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--orange); color: #1a1614; font: 700 11px/20px ui-sans-serif, -apple-system, sans-serif; text-align: center; box-shadow: 0 0 0 2px #1a1614; }'
+		// Telefoon: alleen een rond knopje tot je erop tikt.
+		+ '.fab, .min { display: none; }'
+		+ '.fab { position: relative; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: none; color: #f5f4ef; cursor: pointer; -webkit-tap-highlight-color: transparent; }'
+		+ '.fab .dot { position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; box-shadow: 0 0 0 2px #1a1614; }'
+		+ '.fab .badge { top: -5px; right: -5px; } .fab:has(.badge:not([hidden])) .dot { display: none; }'
+		+ '.fab:focus-visible, .min:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }'
+		+ '.dock.is-mobile:not(.is-open) { padding: 0; gap: 0; border-radius: 50%; background: rgba(26,22,20,.78); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);'
+		+ ' box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 4px 14px -4px rgba(26,22,20,.45); }'
+		+ '.dock.is-mobile:not(.is-open) > .env, .dock.is-mobile:not(.is-open) > .btns { display: none; }'
+		+ '.dock.is-mobile:not(.is-open) .fab { display: grid; }'
+		+ '.dock.is-mobile .min { display: inline-grid; place-items: center; flex: none; width: 26px; height: 26px; margin: -4px -3px -4px auto; padding: 0; border: 0; border-radius: 8px; background: rgba(245,244,239,.12); color: #f5f4ef; font-size: 17px; line-height: 1; cursor: pointer; }'
 		+ '.panel { position: fixed; display: flex; flex-direction: column; width: min(360px, calc(100vw - 24px)); max-height: calc(100vh - 24px); padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); pointer-events: auto;'
 		+ ' box-shadow: 0 2px 6px rgba(26,22,20,.08), 0 28px 60px -18px rgba(26,22,20,.4); }'
 		+ '.panel[hidden], [hidden] { display: none !important; }'
@@ -123,7 +137,8 @@
 		+ '<div class="foot"><span class="status" role="status"></span><button type="button" class="add" title="Op de lijst zetten en het volgende punt toevoegen">Toevoegen</button><button type="button" class="send">Versturen</button></div>'
 		+ '</section>'
 		+ '<div class="dock" role="group" aria-label="Verymooi" title="Sleep om te verplaatsen">'
-		+ '<div class="env env--' + esc(cfg.env || 'live') + '" title="' + esc(ENV_TITLE) + '"><span class="dot"></span><strong>' + ENV + '</strong><span>voorkant van de website</span></div>'
+		+ '<button type="button" class="fab fab--' + esc(cfg.env || 'live') + '" aria-label="Verymooi-balk openen (' + ENV + ')" aria-expanded="false">' + ICON_MORE + '<span class="dot"></span><span class="badge" hidden></span></button>'
+		+ '<div class="env env--' + esc(cfg.env || 'live') + '" title="' + esc(ENV_TITLE) + '"><span class="dot"></span><strong>' + ENV + '</strong><span>voorkant van de website</span><button type="button" class="min" aria-label="Balk inklappen">×</button></div>'
 		+ '<div class="btns">' + EDIT
 		+ '<button type="button" class="btn" data-report aria-expanded="false">' + ICON_CHAT + 'Iets melden<span class="badge" hidden></span></button>'
 		+ '</div></div>'
@@ -135,7 +150,9 @@
 	const ui = $('.ui');
 	const dock = $('.dock');
 	const report = $('[data-report]');
-	const badge = $('.badge');
+	const badge = $('.btns .badge');
+	const fab = $('.fab');
+	const fabBadge = $('.fab .badge');
 	const panel = $('.panel');
 	const text = $('textarea');
 	const mark = $('.mark');
@@ -258,6 +275,30 @@
 		dragged = false;
 	}, true);
 	report.addEventListener('click', () => toggle(panel.hidden));
+
+	// Smal scherm: ingeklapt tot een knopje. Openklappen met een tik; dicht met × of een tik ergens op de pagina.
+	const narrow = window.matchMedia('(max-width: 600px)');
+	let open = false;
+	function setMode() {
+		if (!narrow.matches) open = false;
+		dock.classList.toggle('is-mobile', narrow.matches);
+		dock.classList.toggle('is-open', open);
+		fab.setAttribute('aria-expanded', String(open));
+		place();
+	}
+	function setOpen(value, focus) {
+		open = value;
+		if (!open && !panel.hidden) toggle(false);
+		setMode();
+		if (focus) (open ? report : fab).focus({ preventScroll: true });
+	}
+	fab.addEventListener('click', () => setOpen(true, true));
+	$('.min').addEventListener('click', () => setOpen(false, true));
+	document.addEventListener('pointerdown', (e) => {
+		if (open && narrow.matches && panel.hidden && !picking && !e.composedPath().includes(host)) setOpen(false);
+	}, true);
+	if (narrow.addEventListener) narrow.addEventListener('change', setMode);
+	setMode();
 	window.addEventListener('resize', place);
 	document.addEventListener('visibilitychange', place);
 	place();
@@ -499,8 +540,8 @@
 	}
 
 	function renderList() {
-		badge.hidden = !list.length;
-		badge.textContent = list.length;
+		badge.hidden = fabBadge.hidden = !list.length;
+		badge.textContent = fabBadge.textContent = list.length;
 		listBox.hidden = !list.length;
 		send.textContent = list.length ? 'Versturen (' + list.length + ')' : 'Versturen';
 		listEl.innerHTML = '';
