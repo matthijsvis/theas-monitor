@@ -14,7 +14,9 @@ github.com/matthijsvis/theas-monitor (branch `main`). Alle wijzigingen aan de pl
   *Vraag aan Verymooi* in wp-admin; het dashboard haalt de meldingen op (`GET /feedback`, `POST /feedback/ack`).
 - `site-editor.php`, `assets/site-editor.js`: waarschuwing bij *Site bewerken* (blokthema's): alleen header en footer.
 - `visits.php`: bezoekers tellen zonder cookies (script in `wp_footer` → openbare route `POST /hit`; dagcodes in de tabel
-  `{prefix}theas_monitor_visits`, totalen per dag in de optie `theas_monitor_visits`; veld `visits` in `/status`).
+  `{prefix}theas_monitor_visits`, totalen per dag in de optie `theas_monitor_visits`; veld `visits` in `/status`). Vanaf
+  1.11.0 ook unieke bezoekers per maand/week (de browser stuurt de datum van zijn vorige bezoek mee, uit localStorage)
+  en tellen browsers van beheerders/redacteuren (`theas_monitor_own`) en achtergrondtabbladen niet mee.
 - `temp-password.php`: vinkje *Tijdelijk wachtwoord* bij een gebruiker (user meta `theas_monitor_temp_password`), alleen
   voor de eigenaar (herkend aan de sha256 van zijn e-mailadres; de repo is openbaar, dus nooit het adres zelf). Na het
   inloggen naar het profiel en een vaste melding tot de gebruiker zelf een nieuw wachtwoord instelt.
