@@ -17,6 +17,9 @@ github.com/matthijsvis/theas-monitor (branch `main`). Alle wijzigingen aan de pl
   `{prefix}theas_monitor_visits`, totalen per dag in de optie `theas_monitor_visits`; veld `visits` in `/status`). Vanaf
   1.11.0 ook unieke bezoekers per maand/week (de browser stuurt de datum van zijn vorige bezoek mee, uit localStorage)
   en tellen browsers van beheerders/redacteuren (`theas_monitor_own`) en achtergrondtabbladen niet mee.
+- `insights.php`: inzichten per dag zonder cookies (tabel `{prefix}theas_monitor_insights`: pagina's, herkomst, apparaten,
+  zoekopdrachten via het bezoekerssignaal; 404's en formulieren op de server; contactklikken); veld `insights` in `/status`.
+  Eenmalig inloggen (`/login`) kan vanaf 1.12.0 ook met `email`: dan als die gebruiker, nooit als iemand anders.
 - `temp-password.php`: vinkje *Tijdelijk wachtwoord* bij een gebruiker (user meta `theas_monitor_temp_password`), alleen
   voor de eigenaar (herkend aan de sha256 van zijn e-mailadres; de repo is openbaar, dus nooit het adres zelf). Na het
   inloggen naar het profiel en een vaste melding tot de gebruiker zelf een nieuw wachtwoord instelt.

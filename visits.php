@@ -110,18 +110,18 @@ function theas_monitor_visits_new( string $last, string $today ): array {
 	return array( substr( $last, 0, 7 ) !== substr( $today, 0, 7 ) ? 1 : 0, $week( $last ) !== $week( $today ) ? 1 : 0 );
 }
 
-/** Eén paginaweergave tellen. */
-function theas_monitor_visits_hit( string $last = '' ): void {
+/** Eén paginaweergave tellen; true als hij geteld is (geen robot, niet van een andere site, tellen staat aan). */
+function theas_monitor_visits_hit( string $last = '' ): bool {
 	global $wpdb;
 	$agent = isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '';
 	if ( ! theas_monitor_visits_enabled() || '' === $agent || preg_match( THEAS_MONITOR_BOTS, $agent ) ) {
-		return;
+		return false;
 	}
 	// Alleen signalen vanaf de website zelf (met of zonder www).
 	$origin = isset( $_SERVER['HTTP_ORIGIN'] ) ? (string) wp_parse_url( sanitize_text_field( wp_unslash( $_SERVER['HTTP_ORIGIN'] ) ), PHP_URL_HOST ) : '';
 	$home   = (string) wp_parse_url( home_url(), PHP_URL_HOST );
 	if ( $origin && preg_replace( '/^www\./', '', strtolower( $origin ) ) !== preg_replace( '/^www\./', '', strtolower( $home ) ) ) {
-		return;
+		return false;
 	}
 	theas_monitor_visits_install();
 	theas_monitor_visits_roll();
@@ -129,6 +129,7 @@ function theas_monitor_visits_hit( string $last = '' ): void {
 	$hash      = substr( hash_hmac( 'sha256', theas_monitor_visitor_ip() . '|' . $agent, theas_monitor_visits_salt( $day ) ), 0, 16 );
 	[ $m, $w ] = theas_monitor_visits_new( $last, $day );
 	$wpdb->query( $wpdb->prepare( 'INSERT INTO ' . theas_monitor_visits_table() . ' ( day, hash, views, m, w ) VALUES ( %s, %s, 1, %d, %d ) ON DUPLICATE KEY UPDATE views = LEAST( views + 1, 10000 ), m = GREATEST( m, VALUES( m ) ), w = GREATEST( w, VALUES( w ) )', $day, $hash, $m, $w ) ); // phpcs:ignore -- tabelnaam is vast
+	return true;
 }
 
 /**
@@ -160,7 +161,17 @@ add_action( 'rest_api_init', function () {
 		'methods'             => 'POST',
 		'permission_callback' => '__return_true', // openbaar: hoogt alleen een teller op
 		'callback'            => function ( WP_REST_Request $r ) {
-			theas_monitor_visits_hit( substr( (string) $r->get_param( 'last' ), 0, 10 ) );
+			// Klik op een contactlink (insights.php): alleen tellen, geen paginaweergave.
+			$click = array( 'tel' => 'Bellen', 'mail' => 'E-mail', 'wa' => 'WhatsApp' )[ (string) $r->get_param( 'k' ) ] ?? '';
+			if ( $click ) {
+				if ( theas_monitor_insight_human() ) {
+					theas_monitor_insight( 'k', $click );
+				}
+				return new WP_REST_Response( null, 204 );
+			}
+			if ( theas_monitor_visits_hit( substr( (string) $r->get_param( 'last' ), 0, 10 ) ) ) {
+				theas_monitor_insights_from_hit( $r ); // pagina, herkomst, apparaat, zoekopdracht
+			}
 			return new WP_REST_Response( null, 204 );
 		},
 	) );
@@ -187,6 +198,7 @@ add_action( 'wp_footer', function () {
 	$url = wp_json_encode( rest_url( 'theas-monitor/v1/hit' ) );
 	// nowprocket en de andere kenmerken: optimalisatieplugins (WP Rocket, Autoptimize, LiteSpeed, Cloudflare) laten het
 	// script dan staan; anders draait het pas na een klik of scroll en tellen bezoekers die meteen weggaan niet mee.
-	// Leesbaar: if(robot of eigen browser) stop; last = vorige datum; zodra zichtbaar: vandaag bewaren en last meesturen.
-	echo "<script nowprocket data-no-optimize=\"1\" data-no-defer=\"1\" data-cfasync=\"false\">(function(){var n=navigator,d=document,u={$url},k='theas_monitor_last',l='',t;if(n.webdriver||/bot|crawl|spider|lighthouse|headless/i.test(n.userAgent))return;try{if(localStorage.getItem('theas_monitor_own'))return;l=localStorage.getItem(k)||'';}catch(e){}function s(){var b='last='+encodeURIComponent(l),t=new Date();try{localStorage.setItem(k,t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2));}catch(e){}try{if(!(n.sendBeacon&&n.sendBeacon(u,new Blob([b],{type:'application/x-www-form-urlencoded'}))))fetch(u,{method:'POST',keepalive:true,headers:{'Content-Type':'application/x-www-form-urlencoded'},body:b});}catch(e){}}if(d.visibilityState!=='visible'){d.addEventListener('visibilitychange',function f(){if(d.visibilityState==='visible'){d.removeEventListener('visibilitychange',f);s();}});}else{s();}})();</script>\n"; // phpcs:ignore -- vaste tekst, adres via wp_json_encode
+	// Leesbaar: if(robot of eigen browser) stop; last = vorige datum; zodra zichtbaar: vandaag bewaren en last meesturen,
+	// met pagina (p), herkomst (r), apparaat (d) en zoekopdracht (s). Klik op tel:, mailto: of WhatsApp: signaal met k.
+	echo "<script nowprocket data-no-optimize=\"1\" data-no-defer=\"1\" data-cfasync=\"false\">(function(){var n=navigator,d=document,u={$url},k='theas_monitor_last',l='',t;if(n.webdriver||/bot|crawl|spider|lighthouse|headless/i.test(n.userAgent))return;try{if(localStorage.getItem('theas_monitor_own'))return;l=localStorage.getItem(k)||'';}catch(e){}function q(b){try{if(!(n.sendBeacon&&n.sendBeacon(u,new Blob([b],{type:'application/x-www-form-urlencoded'}))))fetch(u,{method:'POST',keepalive:true,headers:{'Content-Type':'application/x-www-form-urlencoded'},body:b});}catch(e){}}d.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href')||'',k=/^tel:/i.test(h)?'tel':/^mailto:/i.test(h)?'mail':/(wa\\.me|whatsapp\\.com)/i.test(h)?'wa':'';if(k)q('k='+k);},true);function s(){var w=window.innerWidth||0,r='';try{r=d.referrer?new URL(d.referrer).hostname:''}catch(e){}var b='last='+encodeURIComponent(l)+'&p='+encodeURIComponent(location.pathname)+'&r='+encodeURIComponent(r)+'&d='+(w<768?'mobiel':w<1100?'tablet':'desktop')+'&s='+encodeURIComponent(new URLSearchParams(location.search).get('s')||''),t=new Date();try{localStorage.setItem(k,t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2));}catch(e){}q(b);}if(d.visibilityState!=='visible'){d.addEventListener('visibilitychange',function f(){if(d.visibilityState==='visible'){d.removeEventListener('visibilitychange',f);s();}});}else{s();}})();</script>\n"; // phpcs:ignore -- vaste tekst, adres via wp_json_encode
 }, 100 );

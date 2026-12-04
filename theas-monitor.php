@@ -31,6 +31,7 @@ require __DIR__ . '/admin-menu.php';
 require __DIR__ . '/feedback.php';
 require __DIR__ . '/site-editor.php';
 require __DIR__ . '/visits.php';
+require __DIR__ . '/insights.php';
 require __DIR__ . '/temp-password.php';
 
 register_activation_hook( __FILE__, 'theas_monitor_secret' );
@@ -161,6 +162,7 @@ function theas_monitor_status(): array {
 		'seo'         => theas_monitor_seo(),
 		'content'     => theas_monitor_content(),
 		'visits'      => theas_monitor_visits(),
+		'insights'    => theas_monitor_insights(),
 	);
 }
 
@@ -310,11 +312,22 @@ function theas_monitor_login_user(): ?WP_User {
 	return $user ?: null;
 }
 
-function theas_monitor_create_login(): array {
+/**
+ * Eenmalige inloglink. Zonder $email: als de gekozen beheerder (Verymooi). Met $email (vanaf 1.12.0, voor de
+ * klantomgeving): als de gebruiker met dat e-mailadres op deze website, nooit als iemand anders.
+ */
+function theas_monitor_create_login( string $email = '' ): array {
 	if ( ! get_option( 'theas_monitor_sso', 1 ) ) {
 		return array( 'url' => null, 'message' => 'Direct inloggen staat uit in Instellingen → Verymooi Monitor.' );
 	}
-	$user = theas_monitor_login_user();
+	if ( '' !== $email ) {
+		$user = is_email( $email ) ? get_user_by( 'email', $email ) : null;
+		if ( ! $user ) {
+			return array( 'url' => null, 'message' => 'Er is op deze website geen account met dit e-mailadres.' );
+		}
+	} else {
+		$user = theas_monitor_login_user();
+	}
 	if ( ! $user ) {
 		return array( 'url' => null, 'message' => 'Geen beheerder gevonden.' );
 	}
@@ -329,7 +342,7 @@ add_action( 'login_form_theas_monitor', function () {
 	$key   = 'theas_monitor_login_' . hash( 'sha256', $token );
 	$user  = $token ? (int) get_transient( $key ) : 0;
 	delete_transient( $key );
-	if ( ! $user || ! user_can( $user, 'manage_options' ) ) {
+	if ( ! $user || ! get_userdata( $user ) ) {
 		wp_die( 'Deze inloglink is verlopen of al gebruikt. Vraag in het dashboard een nieuwe aan.', 'Inloglink verlopen', array( 'response' => 403 ) );
 	}
 	wp_set_current_user( $user );
@@ -349,7 +362,7 @@ add_action( 'rest_api_init', function () {
 	) );
 	register_rest_route( 'theas-monitor/v1', '/login', array(
 		'methods'             => 'POST',
-		'callback'            => fn() => theas_monitor_create_login(),
+		'callback'            => fn( WP_REST_Request $r ) => theas_monitor_create_login( sanitize_email( (string) $r->get_param( 'email' ) ) ),
 		'permission_callback' => 'theas_monitor_verify',
 	) );
 } );
