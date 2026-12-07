@@ -1,9 +1,13 @@
 <?php
 /**
  * Overzichtelijk beheermenu (overgenomen van starfulness.nl): bovenaan het Dashboard, de standaard berichttypes
- * (Berichten, Media, Pagina's), de eigen berichttypes, Formulieren (Gravity Forms) en snelkoppelingen naar de
- * site-editor (zoals "Header & footer"); alles daaronder in- en uitklapbaar onder "Overig". Met het filter
- * `theas_monitor_overig_top` kan een thema meer menu-items (slugs) zichtbaar houden.
+ * (Berichten, Media, Pagina's), de eigen berichttypes (ook Producten), Formulieren (Gravity Forms), WooCommerce en
+ * snelkoppelingen naar de site-editor (zoals "Header & footer"); alles daaronder in- en uitklapbaar onder "Overig".
+ * Met het filter `theas_monitor_overig_top` kan een thema meer menu-items (slugs) standaard zichtbaar houden.
+ *
+ * Per website aan te passen bij Instellingen → Verymooi Monitor → Beheermenu (settings.php). Die keuzes staan in de
+ * optie theas_monitor_menu ( slug => 1 boven, 0 onder Overig ); menu-items die daar niet in staan (bijvoorbeeld van
+ * een plugin die later is geïnstalleerd) volgen de standaard.
  *
  * De items blijven echte WordPress-menu-items (met hun submenu's en markering van de huidige pagina); ze worden
  * alleen verborgen tot je "Overig" openklapt. Een thema dat dit zelf al doet (Starfulness) gaat voor.
@@ -39,10 +43,50 @@ add_filter( 'menu_order', function ( $order ) {
 	return array_merge( $top, array_values( array_diff( $order, $top ) ) );
 }, 999 );
 
-/** Blijft dit menu-item (slug) boven "Overig" staan? */
-function theas_monitor_overig_on_top( string $slug ): bool {
-	$top = apply_filters( 'theas_monitor_overig_top', array( 'index.php', 'separator1', 'edit.php', 'upload.php', 'gf_edit_forms' ) );
+/** Staat dit menu-item (slug) standaard boven "Overig"? */
+function theas_monitor_overig_default( string $slug ): bool {
+	$top = apply_filters( 'theas_monitor_overig_top', array( 'index.php', 'separator1', 'edit.php', 'upload.php', 'gf_edit_forms', 'woocommerce' ) );
 	return in_array( $slug, $top, true ) || 0 === strpos( $slug, 'edit.php?post_type=' ) || 0 === strpos( $slug, 'site-editor.php' );
+}
+
+/** Eigen keuzes uit de instellingen: slug => true (boven) of false (onder Overig). */
+function theas_monitor_menu_choices(): array {
+	$saved = get_option( 'theas_monitor_menu', array() );
+	return is_array( $saved ) ? array_map( 'boolval', $saved ) : array();
+}
+
+/** Blijft dit menu-item (slug) boven "Overig" staan? Eerst de eigen keuze, anders de standaard. */
+function theas_monitor_overig_on_top( string $slug ): bool {
+	if ( THEAS_MONITOR_OVERIG === $slug ) {
+		return false;
+	}
+	$choices = theas_monitor_menu_choices();
+	return $choices[ $slug ] ?? theas_monitor_overig_default( $slug );
+}
+
+/**
+ * Alle menu-items van het hoofdmenu (zonder scheidingslijnen en "Overig"), in de huidige volgorde, voor de instellingen.
+ *
+ * @return array[] Lijst met [ 'slug', 'label', 'icon', 'top', 'default' ].
+ */
+function theas_monitor_menu_items(): array {
+	global $menu;
+	$items = array();
+	foreach ( (array) $menu as $item ) {
+		$slug = (string) ( $item[2] ?? '' );
+		if ( '' === $slug || THEAS_MONITOR_OVERIG === $slug || false !== strpos( (string) ( $item[4] ?? '' ), 'wp-menu-separator' ) ) {
+			continue;
+		}
+		$label = trim( wp_strip_all_tags( preg_replace( '/<span.*$/s', '', (string) $item[0] ) ) );
+		$items[] = array(
+			'slug'    => $slug,
+			'label'   => '' !== $label ? $label : $slug,
+			'icon'    => (string) ( $item[6] ?? '' ),
+			'top'     => theas_monitor_overig_on_top( $slug ),
+			'default' => theas_monitor_overig_default( $slug ),
+		);
+	}
+	return $items;
 }
 
 /**

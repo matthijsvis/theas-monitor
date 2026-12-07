@@ -1,0 +1,250 @@
+/* Instellingen → Verymooi Monitor (settings.php): kop, tabbladen, kaarten en schakelaars in de stijl van verymooi.nl. */
+
+@font-face { font-family: "Geist"; font-style: normal; font-weight: 100 900; font-display: swap; src: url(geist.woff2) format("woff2"); }
+
+.vm {
+	--ink: #1a1614;
+	--cream: #f5f4ef;
+	--paper: #fbfaf7;
+	--muted: #67625c;
+	--line: rgba(26, 22, 20, 0.1);
+	--orange: #ff8547;
+	--green: #2e9e6b;
+	--amber: #c77a14;
+	--danger: #b8431a;
+	max-width: 880px;
+	font-family: "Geist", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	color: var(--ink);
+}
+
+.vm h1, .vm h2, .vm h3 { font-family: inherit; color: inherit; }
+.vm .notice { margin: 16px 0 0; }
+.vm .notice.inline { margin: 0 0 16px; }
+
+/* ---------- Kop ---------- */
+
+.vm-head {
+	display: grid;
+	grid-template-columns: auto 1fr auto;
+	align-items: center;
+	gap: 6px 16px;
+	margin: 10px 0 0;
+	padding: 22px 24px 20px;
+	border-radius: 16px;
+	background: var(--ink);
+	color: var(--cream);
+	box-shadow: 0 2px 6px rgba(26, 22, 20, 0.12), 0 18px 40px -20px rgba(26, 22, 20, 0.6);
+}
+.vm-head__mark {
+	display: grid;
+	place-items: center;
+	width: 48px;
+	height: 48px;
+	overflow: hidden;
+	border-radius: 12px;
+	background: var(--cream);
+	color: var(--ink);
+	font-size: 22px;
+	font-weight: 600;
+}
+.vm-head__mark img { width: 100%; height: 100%; object-fit: cover; }
+.vm .vm-head h1 { margin: 0; padding: 0; font-size: 22px; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; color: var(--cream); }
+.vm-head__title p { margin: 2px 0 0; font-size: 13px; color: rgba(245, 244, 239, 0.65); }
+.vm-head__version {
+	align-self: start;
+	padding: 3px 10px;
+	border-radius: 999px;
+	background: rgba(245, 244, 239, 0.1);
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+	color: rgba(245, 244, 239, 0.8);
+	white-space: nowrap;
+}
+.vm-head__status { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+.vm-head__status li { margin: 0; }
+.vm-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 5px 12px 5px 10px;
+	border-radius: 999px;
+	background: rgba(245, 244, 239, 0.08);
+	color: var(--cream);
+	font-size: 12.5px;
+	text-decoration: none;
+	transition: background 0.15s ease;
+}
+.vm-pill:hover, .vm-pill:focus { background: rgba(245, 244, 239, 0.16); color: var(--cream); }
+.vm-pill:focus { outline: 2px solid var(--orange); outline-offset: 1px; box-shadow: none; }
+.vm-pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: rgba(245, 244, 239, 0.4); }
+.vm-pill--ok::before { background: #3ecf8e; box-shadow: 0 0 0 3px rgba(62, 207, 142, 0.22); }
+.vm-pill--warn::before { background: #ffb347; box-shadow: 0 0 0 3px rgba(255, 179, 71, 0.22); }
+
+/* ---------- Tabbladen ---------- */
+
+.vm-tabs {
+	display: flex;
+	gap: 4px;
+	margin: 20px 0 16px;
+	padding: 4px;
+	overflow-x: auto;
+	border-radius: 12px;
+	background: rgba(26, 22, 20, 0.06);
+}
+.vm-tabs__tab {
+	flex: 1 0 auto;
+	padding: 8px 14px;
+	border-radius: 9px;
+	color: var(--muted);
+	font-size: 13.5px;
+	font-weight: 500;
+	text-align: center;
+	text-decoration: none;
+	white-space: nowrap;
+}
+.vm-tabs__tab:hover { color: var(--ink); background: rgba(255, 255, 255, 0.5); }
+.vm-tabs__tab:focus { outline: 2px solid var(--orange); outline-offset: -2px; box-shadow: none; color: var(--ink); }
+.vm-tabs__tab[aria-current="page"] { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(26, 22, 20, 0.12); }
+
+/* ---------- Kaarten ---------- */
+
+.vm-card {
+	margin: 0 0 16px;
+	border: 1px solid var(--line);
+	border-radius: 14px;
+	background: #fff;
+	box-shadow: 0 1px 2px rgba(26, 22, 20, 0.04);
+}
+.vm-card__head { padding: 18px 22px 0; }
+.vm .vm-card__head h2 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.005em; }
+.vm-card__head p { margin: 4px 0 0; max-width: 62ch; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.vm-card__body { padding: 10px 22px 8px; }
+.vm-card--danger { border-color: rgba(184, 67, 26, 0.25); }
+.vm-card--danger .vm-card__head h2 { color: var(--danger); }
+
+.vm-row { padding: 14px 0; border-top: 1px solid var(--line); }
+.vm-card__body > .vm-row:first-child, .vm-card__body > .notice + .vm-row { border-top: 0; }
+.vm-row--field { display: grid; grid-template-columns: minmax(160px, 240px) 1fr; gap: 6px 24px; align-items: start; }
+.vm-row--inline { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.vm-row__label label { font-weight: 600; font-size: 13.5px; }
+.vm-row__label small, .vm-switch__text small { display: block; margin-top: 3px; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+.vm-row__field input[type="text"], .vm-row__field textarea, .vm-row__field select { width: 100%; max-width: 420px; }
+.vm-note { margin: 10px 0 6px; color: var(--muted); font-size: 12.5px; }
+.vm-days { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); }
+
+.vm-code { display: flex; gap: 10px; align-items: flex-start; }
+.vm-code textarea {
+	flex: 1;
+	min-width: 0;
+	padding: 10px 12px;
+	border: 1px solid var(--line);
+	border-radius: 10px;
+	background: var(--paper);
+	font-size: 12px;
+	line-height: 1.5;
+	word-break: break-all;
+	resize: none;
+}
+
+.vm .vm-button-danger { border-color: var(--danger); color: var(--danger); }
+.vm .vm-button-danger:hover, .vm .vm-button-danger:focus { border-color: var(--danger); background: var(--danger); color: #fff; }
+
+/* ---------- Schakelaars ---------- */
+
+.vm-switch { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; }
+.vm-switch__text strong { display: block; font-size: 13.5px; font-weight: 600; line-height: 20px; }
+.vm .vm-switch input[type="checkbox"] {
+	-webkit-appearance: none;
+	appearance: none;
+	position: relative;
+	flex: none;
+	width: 36px;
+	height: 20px;
+	margin: 0;
+	border: 0;
+	border-radius: 999px;
+	background: #c9c7c2;
+	box-shadow: none;
+	cursor: pointer;
+	transition: background 0.15s ease;
+}
+.vm .vm-switch input[type="checkbox"]::before {
+	content: "";
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	float: none;
+	width: 16px;
+	height: 16px;
+	margin: 0;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 1px 2px rgba(26, 22, 20, 0.3);
+	transition: transform 0.15s ease;
+}
+.vm .vm-switch input[type="checkbox"]:checked { background: var(--ink); }
+.vm .vm-switch input[type="checkbox"]:checked::before { content: ""; transform: translateX(16px); }
+.vm .vm-switch input[type="checkbox"]:focus { outline: 0; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--orange); }
+.vm .vm-switch input[type="checkbox"]:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* ---------- Beheermenu ---------- */
+
+.vm .vm-menu__group { display: flex; align-items: center; gap: 8px; margin: 14px 0 6px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.vm-menu__group span { padding: 0 7px; border-radius: 999px; background: rgba(26, 22, 20, 0.07); font-size: 11px; line-height: 18px; letter-spacing: 0; }
+.vm-menu { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 6px; margin: 0 0 12px; }
+.vm-menu__item {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0;
+	padding: 9px 12px;
+	border: 1px solid var(--line);
+	border-radius: 10px;
+	background: var(--paper);
+	transition: opacity 0.15s ease, background 0.15s ease;
+}
+.vm-menu__item.is-off { background: transparent; }
+.vm-menu__item.is-off .vm-menu__icon, .vm-menu__item.is-off .vm-menu__name { opacity: 0.55; }
+.vm-menu__icon { display: grid; place-items: center; flex: none; width: 24px; height: 24px; color: var(--muted); }
+/* Pictogrammen van plugins zijn gemaakt voor het donkere menu (vaak wit): hier als grijs silhouet. */
+.vm-menu__icon img { width: 20px; height: 20px; filter: brightness(0) opacity(0.6); }
+.vm-menu__svg { width: 20px; height: 20px; background: center / 20px no-repeat; filter: brightness(0) opacity(0.6); }
+.vm-menu__name { flex: 1; min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
+.vm-menu__name small { display: block; color: var(--muted); font-size: 11.5px; font-weight: 400; }
+
+/* ---------- Bezoekers ---------- */
+
+.vm-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 0; }
+.vm-stats div { padding: 12px 14px; border-radius: 10px; background: var(--paper); border: 1px solid var(--line); }
+.vm-stats dt { color: var(--muted); font-size: 12px; }
+.vm-stats dd { margin: 2px 0 0; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+
+/* ---------- Opslaan ---------- */
+
+.vm-actions {
+	position: sticky;
+	bottom: 0;
+	z-index: 2;
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	margin: 4px 0 0;
+	padding: 12px 0 14px;
+	background: linear-gradient(to bottom, rgba(240, 240, 241, 0), #f0f0f1 30%);
+}
+.vm .vm-actions .button { min-height: 36px; padding: 0 18px; border-radius: 999px; }
+.vm .vm-actions .button-primary { border-color: var(--ink); background: var(--ink); }
+.vm .vm-actions .button-primary:hover, .vm .vm-actions .button-primary:focus { border-color: #3a332f; background: #3a332f; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--orange); }
+.vm .vm-actions__secondary { margin-right: auto; }
+
+/* ---------- Smal scherm ---------- */
+
+@media (max-width: 782px) {
+	.vm-head { grid-template-columns: auto 1fr; padding: 18px; }
+	.vm-head__version { grid-column: 1 / -1; justify-self: start; }
+	.vm-row--field { grid-template-columns: 1fr; }
+	.vm-code { flex-direction: column; align-items: stretch; }
+	.vm-stats { grid-template-columns: 1fr; }
+	.vm-card__head { padding: 16px 16px 0; }
+	.vm-card__body { padding: 8px 16px 6px; }
+}

@@ -4,7 +4,8 @@
  *
  * Bezoekers zien in plaats van de site een eigen pagina met een wachtwoordveld (gate-page.php). Een goed wachtwoord
  * geeft een ondertekend cookie; een nieuw wachtwoord maakt bestaande cookies ongeldig. wp-admin, wp-login.php,
- * robots.txt en de routes van deze plugin blijven bereikbaar. Aan- en uitzetten zet ook "Zoekmachines ontmoedigen"
+ * robots.txt en de routes van deze plugin blijven bereikbaar, en het dashboard kan met een kortlevende meetpas
+ * (theas_monitor_gate_has_pass) snelheid en SEO meten. Aan- en uitzetten zet ook "Zoekmachines ontmoedigen"
  * (blog_public) aan en uit. Zo lang de afscherming aan staat, wordt geen enkele pagina gecachet.
  */
 
@@ -77,6 +78,27 @@ function theas_monitor_gate_has_cookie(): bool {
 	return 2 === count( $parts ) && (int) $parts[0] > time() && hash_equals( theas_monitor_gate_sign( (int) $parts[0] ), $parts[1] );
 }
 
+/** Hoe lang een meetpas hooguit geldig mag zijn. */
+const THEAS_MONITOR_GATE_PASS_MAX = HOUR_IN_SECONDS;
+
+/**
+ * Meetpas van het dashboard: ?theas_pass=<verloopt>.<handtekening>, zodat Google PageSpeed en de SEO-controle
+ * de afgeschermde site kunnen meten. Google kan geen cookie of header meesturen, daarom in het adres. De handtekening
+ * is HMAC-SHA256 over "gate|<verloopt>" met het monitorgeheim; alleen het dashboard kan hem maken. Kort geldig
+ * (hooguit een uur vooruit) en alleen voor het lezen van pagina's.
+ */
+function theas_monitor_gate_has_pass(): bool {
+	$pass = (string) ( $_GET['theas_pass'] ?? '' ); // phpcs:ignore -- wordt hieronder gecontroleerd
+	if ( ! preg_match( '/^(\d{10})\.([a-f0-9]{64})$/', $pass, $m ) || ! in_array( $_SERVER['REQUEST_METHOD'] ?? 'GET', array( 'GET', 'HEAD' ), true ) ) {
+		return false;
+	}
+	$expires = (int) $m[1];
+	if ( $expires < time() || $expires > time() + THEAS_MONITOR_GATE_PASS_MAX ) {
+		return false;
+	}
+	return hash_equals( hash_hmac( 'sha256', 'gate|' . $expires, theas_monitor_secret() ), $m[2] );
+}
+
 /** Mag dit verzoek zonder wachtwoord door? */
 function theas_monitor_gate_is_open(): bool {
 	$settings = theas_monitor_gate_settings();
@@ -85,7 +107,8 @@ function theas_monitor_gate_is_open(): bool {
 		|| ( $settings['admins'] && current_user_can( 'manage_options' ) )
 		|| ( $settings['users'] && is_user_logged_in() )
 		|| in_array( $_SERVER['REMOTE_ADDR'] ?? '', $ips, true ) // phpcs:ignore -- alleen vergelijken
-		|| theas_monitor_gate_has_cookie();
+		|| theas_monitor_gate_has_cookie()
+		|| theas_monitor_gate_has_pass();
 }
 
 // Cacheplugins (SiteGround, WP Rocket): niets bewaren, anders krijgen bezoekers zonder wachtwoord de site te zien.

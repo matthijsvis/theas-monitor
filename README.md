@@ -16,6 +16,11 @@ Bij *Instellingen → Verymooi Monitor* kun je de hele website achter één wach
 pagina met een wachtwoordveld; ingelogde gebruikers, wp-admin en robots.txt blijven werken. Aan- en uitzetten zet ook
 *Zoekmachines ontmoedigen* aan en uit. De plugin Password Protected is daarmee niet meer nodig.
 
+Snelheid en SEO meten werkt ook achter het wachtwoord: het dashboard zet een meetpas in het adres
+(`?theas_pass=<verloopt>.<handtekening>`, HMAC met het monitorgeheim, hooguit een uur geldig, alleen GET). Daarmee
+komen Google PageSpeed en de SEO-controle langs de wachtwoordpagina. Omdat de site dan *Zoekmachines ontmoedigen* aan
+heeft, telt Google de pagina in de SEO-score als niet indexeerbaar.
+
 ## Inlogscherm
 
 Het inlogscherm van WordPress (`wp-login.php`, ook *Wachtwoord vergeten* en *Nieuw wachtwoord*) krijgt dezelfde look als
@@ -64,8 +69,11 @@ rechtstreeks naar de header, de footer of de patronen gaan, krijgen geen waarsch
 
 ## Beheermenu
 
-Het linkermenu van wp-admin toont alleen het Dashboard, Berichten, Media, Pagina's en de eigen berichttypes; de rest
-(instellingen, plugins, formulieren, …) staat ingeklapt onder *Overig*.
+Het linkermenu van wp-admin toont standaard het Dashboard, Berichten, Media, Pagina's, de eigen berichttypes (ook
+Producten), Formulieren en WooCommerce; de rest (instellingen, plugins, …) staat ingeklapt onder *Overig*. Bij
+*Instellingen → Verymooi Monitor → Beheermenu* zet je per onderdeel aan of het direct zichtbaar is. Alleen wat afwijkt
+van de standaard wordt bewaard, dus nieuwe onderdelen (van een plugin die later komt) volgen de standaard;
+*Standaard herstellen* zet alles terug. Op Starfulness regelt het thema het menu zelf.
 
 ## Updates
 

@@ -33,6 +33,7 @@ require __DIR__ . '/site-editor.php';
 require __DIR__ . '/visits.php';
 require __DIR__ . '/insights.php';
 require __DIR__ . '/temp-password.php';
+require __DIR__ . '/settings.php';
 
 register_activation_hook( __FILE__, 'theas_monitor_secret' );
 
@@ -73,6 +74,7 @@ function theas_monitor_verify( WP_REST_Request $request ) {
 		return $fail;
 	}
 	set_transient( $key, 1, 2 * THEAS_MONITOR_WINDOW );
+	update_option( 'theas_monitor_contact', time(), false ); // voor de instellingenpagina: laatste contact met het dashboard
 	return true;
 }
 
@@ -383,146 +385,3 @@ add_filter( 'rest_authentication_errors', function ( $result ) {
 	$route = (string) ( $GLOBALS['wp']->query_vars['rest_route'] ?? '' );
 	return 0 === strpos( $route, '/theas-monitor/' ) && is_wp_error( $result ) && in_array( $result->get_error_code(), array( 'rest_not_logged_in', 'rest_cannot_access' ), true ) ? null : $result;
 }, 99 );
-
-/* ---------- Instellingen ---------- */
-
-add_action( 'admin_menu', function () {
-	add_options_page( 'Verymooi Monitor', 'Verymooi Monitor', 'manage_options', 'theas-monitor', 'theas_monitor_settings_page' );
-} );
-
-add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), function ( array $links ) {
-	array_unshift( $links, '<a href="' . esc_url( admin_url( 'options-general.php?page=theas-monitor' ) ) . '">Koppelen</a>' );
-	return $links;
-} );
-
-function theas_monitor_settings_page(): void {
-	if ( ! current_user_can( 'manage_options' ) ) {
-		return;
-	}
-	if ( isset( $_POST['theas_monitor_save'] ) && check_admin_referer( 'theas_monitor' ) ) {
-		update_option( 'theas_monitor_sso', empty( $_POST['sso'] ) ? 0 : 1, false );
-		update_option( 'theas_monitor_user', absint( $_POST['user'] ?? 0 ), false );
-		update_option( 'theas_monitor_count', empty( $_POST['count'] ) ? 0 : 1, false );
-		update_option( 'theas_monitor_feedback', array( 'button' => ! empty( $_POST['feedback_button'] ), 'widget' => ! empty( $_POST['feedback_widget'] ) ) );
-		$gate_saved = theas_monitor_gate_save( array(
-			'enabled'  => ! empty( $_POST['gate'] ),
-			'admins'   => ! empty( $_POST['gate_admins'] ),
-			'users'    => ! empty( $_POST['gate_users'] ),
-			'feeds'    => ! empty( $_POST['gate_feeds'] ),
-			'rest'     => ! empty( $_POST['gate_rest'] ),
-			'ips'      => sanitize_textarea_field( wp_unslash( $_POST['gate_ips'] ?? '' ) ),
-			'remember' => ! empty( $_POST['gate_remember'] ),
-			'days'     => max( 1, absint( $_POST['gate_days'] ?? 14 ) ),
-		), wp_unslash( $_POST['gate_password'] ?? '' ) ); // phpcs:ignore -- wachtwoorden niet opschonen
-		if ( ! $gate_saved ) {
-			echo '<div class="notice notice-error"><p>Kies een wachtwoord om de website af te schermen. De afscherming is niet ingeschakeld.</p></div>';
-		}
-		if ( ! empty( $_POST['renew'] ) ) {
-			theas_monitor_secret( true );
-			echo '<div class="notice notice-warning"><p>Nieuw geheim aangemaakt. Koppel de website opnieuw in het dashboard.</p></div>';
-		} else {
-			echo '<div class="notice notice-success"><p>Opgeslagen.</p></div>';
-		}
-	}
-	$admins = get_users( array( 'role' => 'administrator', 'orderby' => 'display_name' ) );
-	$chosen = theas_monitor_login_user();
-	$gate   = theas_monitor_gate_settings();
-	$feedback = theas_monitor_feedback_settings();
-	?>
-	<div class="wrap">
-		<h1>Verymooi Monitor</h1>
-		<p>Plak deze koppelcode in het dashboard bij de website (<em>Monitor koppelen</em>). Behandel hem als een wachtwoord.</p>
-		<p><textarea readonly rows="3" class="large-text code" onclick="this.select()"><?php echo esc_textarea( theas_monitor_pair_code() ); ?></textarea></p>
-		<form method="post">
-			<?php wp_nonce_field( 'theas_monitor' ); ?>
-			<table class="form-table" role="presentation">
-				<tr>
-					<th scope="row">Direct inloggen</th>
-					<td><label><input type="checkbox" name="sso" value="1" <?php checked( get_option( 'theas_monitor_sso', 1 ) ); ?>> Het dashboard mag een eenmalige inloglink (60 seconden geldig) aanvragen</label></td>
-				</tr>
-				<tr>
-					<th scope="row"><label for="theas-monitor-user">Inloggen als</label></th>
-					<td>
-						<select name="user" id="theas-monitor-user">
-							<?php foreach ( $admins as $admin ) : ?>
-								<option value="<?php echo (int) $admin->ID; ?>" <?php selected( $chosen && $chosen->ID === $admin->ID ); ?>><?php echo esc_html( $admin->display_name . ' (' . $admin->user_login . ')' ); ?></option>
-							<?php endforeach; ?>
-						</select>
-					</td>
-				</tr>
-				<tr>
-					<th scope="row">Geheim vernieuwen</th>
-					<td><label><input type="checkbox" name="renew" value="1"> Nieuw geheim maken (de huidige koppeling werkt dan niet meer)</label></td>
-				</tr>
-			</table>
-			<h2>Website afschermen</h2>
-			<p>Bezoekers zien dan alleen een pagina met een wachtwoordveld. Zoekmachines ontmoedigen (Instellingen → Lezen) gaat automatisch mee aan en uit.</p>
-			<?php if ( $gate['enabled'] && is_plugin_active( 'password-protected/password-protected.php' ) ) : ?>
-				<div class="notice notice-warning inline"><p>De plugin Password Protected staat ook aan. Zet die uit, anders krijgen bezoekers twee keer een wachtwoord.</p></div>
-			<?php endif; ?>
-			<table class="form-table" role="presentation">
-				<tr>
-					<th scope="row">Afscherming</th>
-					<td><label><input type="checkbox" name="gate" value="1" <?php checked( $gate['enabled'] ); ?>> Website afschermen met een wachtwoord</label></td>
-				</tr>
-				<tr>
-					<th scope="row"><label for="theas-monitor-gate-password">Wachtwoord</label></th>
-					<td>
-						<input type="text" name="gate_password" id="theas-monitor-gate-password" class="regular-text" autocomplete="off">
-						<p class="description"><?php echo $gate['password'] ? 'Er is een wachtwoord ingesteld. Laat dit veld leeg om het te houden; een nieuw wachtwoord vraagt iedereen opnieuw om in te loggen.' : 'Nog geen wachtwoord ingesteld.'; ?></p>
-					</td>
-				</tr>
-				<tr>
-					<th scope="row">Altijd toegang</th>
-					<td>
-						<label><input type="checkbox" name="gate_admins" value="1" <?php checked( $gate['admins'] ); ?>> Ingelogde beheerders</label><br>
-						<label><input type="checkbox" name="gate_users" value="1" <?php checked( $gate['users'] ); ?>> Alle ingelogde gebruikers</label><br>
-						<label><input type="checkbox" name="gate_feeds" value="1" <?php checked( $gate['feeds'] ); ?>> RSS-feeds</label><br>
-						<label><input type="checkbox" name="gate_rest" value="1" <?php checked( $gate['rest'] ); ?>> REST-API</label>
-					</td>
-				</tr>
-				<tr>
-					<th scope="row"><label for="theas-monitor-gate-ips">IP-adressen met toegang</label></th>
-					<td>
-						<textarea name="gate_ips" id="theas-monitor-gate-ips" rows="3" class="regular-text code"><?php echo esc_textarea( $gate['ips'] ); ?></textarea>
-						<p class="description">Eén adres per regel.</p>
-					</td>
-				</tr>
-				<tr>
-					<th scope="row">Onthouden</th>
-					<td><label><input type="checkbox" name="gate_remember" value="1" <?php checked( $gate['remember'] ); ?>> "Onthoud mij" aanbieden, voor</label> <input type="number" name="gate_days" value="<?php echo (int) $gate['days']; ?>" min="1" class="small-text"> dagen</td>
-				</tr>
-			</table>
-			<h2>Meldingen en vragen</h2>
-			<p>Meldingen en vragen komen in het Verymooi-dashboard; daar gaan ze ook per mail naar de beheerder (vragen direct, meldingen elke nacht om 0:00).</p>
-			<table class="form-table" role="presentation">
-				<tr>
-					<th scope="row">Meldknop</th>
-					<td><label><input type="checkbox" name="feedback_button" value="1" <?php checked( $feedback['button'] ); ?>> Ingelogde gebruikers zien op de website een balk met <em>Live</em>, <em>Pagina bewerken</em> en <em>Iets melden</em> (met schermafbeelding en een gekozen element)</label></td>
-				</tr>
-				<tr>
-					<th scope="row">Vraag op het dashboard</th>
-					<td><label><input type="checkbox" name="feedback_widget" value="1" <?php checked( $feedback['widget'] ); ?>> Widget <em>Vraag aan Verymooi</em> op het dashboard van wp-admin</label></td>
-				</tr>
-			</table>
-			<h2>Bezoekers</h2>
-			<p>Telt bezoekers zonder cookies en zonder persoonsgegevens: elke bezoeker telt één keer per dag, robots en ingelogde gebruikers tellen niet mee. De cijfers staan in het Verymooi-dashboard.</p>
-			<table class="form-table" role="presentation">
-				<tr>
-					<th scope="row">Tellen</th>
-					<td>
-						<label><input type="checkbox" name="count" value="1" <?php checked( get_option( 'theas_monitor_count', 1 ) ); ?>> Bezoekers tellen</label>
-						<?php
-						$visits = theas_monitor_visits();
-						$today  = end( $visits['days'] );
-						$month  = array_sum( array_map( fn( $d ) => $d[1], array_slice( $visits['days'], -30 ) ) );
-						?>
-						<p class="description"><?php echo esc_html( sprintf( 'Vandaag %d bezoekers (%d paginaweergaven), de laatste 30 dagen %d. Geteld sinds %s.', $today[1], $today[2], $month, wp_date( 'j F Y', strtotime( $visits['since'] ) ) ) ); ?></p>
-					</td>
-				</tr>
-			</table>
-			<?php submit_button( 'Opslaan', 'primary', 'theas_monitor_save' ); ?>
-		</form>
-	</div>
-	<?php
-}

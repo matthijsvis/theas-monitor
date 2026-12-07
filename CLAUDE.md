@@ -3,7 +3,10 @@
 Deze map is de werkkopie van de plugin `theas-monitor`: een git-clone van de openbare repo
 github.com/matthijsvis/theas-monitor (branch `main`). Alle wijzigingen aan de plugin gebeuren hier.
 
-- `theas-monitor.php`: status-endpoint, SEO, fouten, eenmalig inloggen, instellingenpagina.
+- `theas-monitor.php`: status-endpoint, SEO, fouten, eenmalig inloggen (en het tijdstip van het laatste ondertekende
+  verzoek in de optie `theas_monitor_contact`).
+- `settings.php`, `assets/settings.css`: Instellingen → Verymooi Monitor, met tabbladen (Koppeling, Afschermen,
+  Beheermenu, Meldingen, Bezoekers); elk tabblad slaat alleen zijn eigen instellingen op.
 - `gate.php`, `gate-page.php`, `assets/`: de website afschermen met een wachtwoord (vervangt Password Protected).
 - `login.php`, `assets/login.css`: inlogscherm (wp-login.php) in de stijl van verymooi.nl, met de naam en het
   Site-pictogram van de website (zonder pictogram de eerste letter). Niet op verymooi.nl zelf (daar doet het thema
@@ -23,7 +26,8 @@ github.com/matthijsvis/theas-monitor (branch `main`). Alle wijzigingen aan de pl
 - `temp-password.php`: vinkje *Tijdelijk wachtwoord* bij een gebruiker (user meta `theas_monitor_temp_password`), alleen
   voor de eigenaar (herkend aan de sha256 van zijn e-mailadres; de repo is openbaar, dus nooit het adres zelf). Na het
   inloggen naar het profiel en een vaste melding tot de gebruiker zelf een nieuw wachtwoord instelt.
-- `admin-menu.php`: beheermenu met "Overig" (Dashboard, berichttypes, dan de rest ingeklapt).
+- `admin-menu.php`: beheermenu met "Overig" (Dashboard, berichttypes, Formulieren, WooCommerce, dan de rest ingeklapt);
+  eigen keuzes per website in de optie `theas_monitor_menu` (alleen wat afwijkt van de standaard).
 - `updater.php`: updates via GitHub-releases (`Update URI` + filter `update_plugins_github.com`).
 - `.github/workflows/release.yml`: bij een tag `v*` de zip `theas-monitor.zip` bouwen en een release publiceren.
 - `bin/release.sh` en `CLAUDE.md` zitten niet in de zip (`export-ignore` in `.gitattributes`).
