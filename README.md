@@ -81,12 +81,17 @@ Nieuwe versies verschijnen vanzelf bij Plugins en Dashboard → Updates (via de 
 `updater.php`); bijwerken is één klik, of zet automatisch bijwerken aan. Met *Check voor updates* bij de plugin op de
 pagina Plugins kijk je meteen of er een nieuwe versie is.
 
+Vanaf 1.14.0 kan het dashboard de plugins en thema's van de website ook zelf bijwerken: per stuk of alles tegelijk,
+op de websitepagina bij *Plugins en thema's* (`updates.php`, route `POST /update`).
+
 ## Beveiliging
 
 - Alleen bereikbaar met een ondertekend verzoek: HMAC-SHA256 over methode, route, tijd, nonce en body, met een
   venster van 5 minuten en elke nonce maar één keer.
 - Het geheim staat alleen in de database van de website en van het dashboard; de code bevat geen geheimen.
 - De inloglink is 60 seconden geldig, werkt één keer en staat alleen gehasht opgeslagen.
+- Bijwerken (`POST /update`) installeert alleen updates die WordPress zelf al aanbiedt, voor de plugins en thema's
+  die het dashboard noemt; nooit een ander pakket of een andere versie.
 
 ## Een nieuwe versie uitbrengen
 

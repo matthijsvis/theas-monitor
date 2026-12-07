@@ -33,6 +33,7 @@ require __DIR__ . '/site-editor.php';
 require __DIR__ . '/visits.php';
 require __DIR__ . '/insights.php';
 require __DIR__ . '/temp-password.php';
+require __DIR__ . '/updates.php';
 require __DIR__ . '/settings.php';
 
 register_activation_hook( __FILE__, 'theas_monitor_secret' );
