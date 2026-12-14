@@ -19,7 +19,8 @@ github.com/matthijsvis/theas-monitor (branch `main`). Alle wijzigingen aan de pl
 - `visits.php`: bezoekers tellen zonder cookies (script in `wp_footer` → openbare route `POST /hit`; dagcodes in de tabel
   `{prefix}theas_monitor_visits`, totalen per dag in de optie `theas_monitor_visits`; veld `visits` in `/status`). Vanaf
   1.11.0 ook unieke bezoekers per maand/week (de browser stuurt de datum van zijn vorige bezoek mee, uit localStorage)
-  en tellen browsers van beheerders/redacteuren (`theas_monitor_own`) en achtergrondtabbladen niet mee.
+  en tellen browsers van beheerders/redacteuren (`theas_monitor_own`) en achtergrondtabbladen niet mee. Vanaf 1.15.0
+  zet `?niet-tellen=1` een browser ook zonder inloggen op eigen (`?wel-tellen=1` terug), net als bij de affiliate-sites.
 - `insights.php`: inzichten per dag zonder cookies (tabel `{prefix}theas_monitor_insights`: pagina's, herkomst, apparaten,
   zoekopdrachten via het bezoekerssignaal; 404's en formulieren op de server; contactklikken); veld `insights` in `/status`.
   Eenmalig inloggen (`/login`) kan vanaf 1.12.0 ook met `email`: dan als die gebruiker, nooit als iemand anders.
