@@ -5,7 +5,7 @@
  * - Op de website: een verplaatsbare balk rechtsonder (assets/feedback.js) die laat zien dat je op de voorkant van de
  *   live website zit, met de knoppen "Pagina bewerken" en "Iets melden". Met die laatste zet je fouten, wensen en vragen
  *   op een lijst (ook over meerdere pagina's) en verstuur je ze samen, elk met een schermafbeelding en een gekozen element.
- * - In wp-admin: de widget "Vraag aan Verymooi" op het dashboard.
+ * - In wp-admin: de widget "Verymooi" op het dashboard (widget.php), met een formulier voor een nieuwe vraag.
  * Beide bewaren de melding hier (theas_feedback, alleen in de database). Het dashboard haalt ze elk kwartier op met
  * een ondertekend verzoek (GET /feedback) en bevestigt ze daarna (POST /feedback/ack), waarna ze hier verdwijnen.
  * De route om te melden (POST /feedback/new) is voor ingelogde gebruikers van deze website zelf: REST-nonce, geen
@@ -192,59 +192,4 @@ add_action( 'wp_enqueue_scripts', function () {
 	) ) . ';', 'before' );
 } );
 
-/* ---------- Vraag aan Verymooi (wp-admin) ---------- */
-
-add_action( 'wp_dashboard_setup', function () {
-	if ( ! theas_monitor_feedback_settings()['widget'] ) {
-		return;
-	}
-	wp_add_dashboard_widget( 'theas_monitor_question', 'Vraag aan Verymooi', 'theas_monitor_question_widget', null, null, 'normal', 'high' );
-} );
-
-function theas_monitor_question_widget(): void {
-	$user = wp_get_current_user();
-	?>
-	<form id="theas-monitor-question">
-		<p><label for="theas-monitor-question-text">Waar kan ik je mee helpen? Een vraag, een wens of iets dat niet goed werkt.</label></p>
-		<p><textarea id="theas-monitor-question-text" rows="4" class="widefat" required></textarea></p>
-		<p>
-			<select id="theas-monitor-question-type">
-				<?php foreach ( THEAS_MONITOR_FEEDBACK_TYPES as $type => $label ) : ?>
-					<option value="<?php echo esc_attr( $type ); ?>" <?php selected( 'question', $type ); ?>><?php echo esc_html( $label ); ?></option>
-				<?php endforeach; ?>
-			</select>
-			<button type="submit" class="button button-primary">Versturen</button>
-		</p>
-		<p class="description" role="status">Je krijgt antwoord per mail op <?php echo esc_html( $user->user_email ); ?>.</p>
-	</form>
-	<script>
-		( function () {
-			var form = document.getElementById( 'theas-monitor-question' );
-			var text = document.getElementById( 'theas-monitor-question-text' );
-			var status = form.querySelector( '[role=status]' );
-			var button = form.querySelector( 'button' );
-			var intro = status.textContent;
-			form.addEventListener( 'submit', function ( event ) {
-				event.preventDefault();
-				button.disabled = true;
-				status.textContent = 'Versturen…';
-				fetch( <?php echo wp_json_encode( rest_url( 'theas-monitor/v1/feedback/new' ) ); ?>, {
-					method: 'POST',
-					credentials: 'same-origin',
-					headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': <?php echo wp_json_encode( wp_create_nonce( 'wp_rest' ) ); ?> },
-					body: JSON.stringify( { type: document.getElementById( 'theas-monitor-question-type' ).value, message: text.value, url: location.href, title: document.title, admin: true, viewport: innerWidth + '×' + innerHeight } )
-				} ).then( function ( res ) {
-					return res.json().then( function ( data ) { if ( ! res.ok ) { throw new Error( data.message || 'Versturen lukte niet.' ); } } );
-				} ).then( function () {
-					text.value = '';
-					status.textContent = 'Verstuurd, dank je! ' + intro;
-				} ).catch( function ( err ) {
-					status.textContent = err.message || 'Versturen lukte niet.';
-				} ).finally( function () {
-					button.disabled = false;
-				} );
-			} );
-		} )();
-	</script>
-	<?php
-}
+// De widget in wp-admin (statistieken, vragen en een nieuwe vraag stellen) staat in widget.php.

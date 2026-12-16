@@ -1,0 +1,93 @@
+/* Widget "Verymooi" op het dashboard van wp-admin (widget.php): warm grijs papier, inkt, Geist, kleur alleen in
+   stippen, scores en standen; zoals verymooi.nl en de klantomgeving. Alles binnen .vmw, zodat wp-admin niets merkt. */
+
+@font-face { font-family: "Geist"; font-style: normal; font-weight: 100 900; font-display: swap; src: url(geist.woff2) format("woff2"); }
+@font-face { font-family: "Geist Mono"; font-style: normal; font-weight: 100 900; font-display: swap; src: url(geist-mono.woff2) format("woff2"); }
+
+#theas_monitor_question .inside { margin: 0; padding: 0; }
+
+.vmw {
+	--paper: #f7f6f2;
+	--ink: #1a1614;
+	--muted: #67625c;
+	--faint: #8a847d;
+	--line: rgb(26 22 20 / 0.09);
+	--orange: #ff8547;
+	--ochre: #e3ad0e;
+	--olive: #a8a22c;
+	--good: #6f6b14;
+	--avg: #9a7400;
+	--poor: #c4531c;
+	--mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+	display: grid;
+	gap: 16px;
+	padding: 16px 18px 18px;
+	background: var(--paper);
+	color: var(--ink);
+	font: 400 13.5px/1.5 "Geist", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	-webkit-font-smoothing: antialiased;
+}
+.vmw * { box-sizing: border-box; }
+.vmw h3, .vmw p, .vmw ol, .vmw ul { margin: 0; padding: 0; }
+.vmw ol, .vmw ul { list-style: none; }
+
+.vmw__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.vmw__brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14.5px; letter-spacing: -0.01em; }
+.vmw__dots { --d: 7px; position: relative; display: inline-block; width: calc(var(--d) * 2.2); height: calc(var(--d) * 2); }
+.vmw__dots i { position: absolute; width: var(--d); height: var(--d); border-radius: 50%; }
+.vmw__dots i:nth-child(1) { left: calc(50% - var(--d) / 2); top: 0; background: var(--orange); }
+.vmw__dots i:nth-child(2) { left: 0; bottom: 0; background: var(--ochre); }
+.vmw__dots i:nth-child(3) { right: 0; bottom: 0; background: var(--olive); }
+.vmw__state { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 99px; background: rgb(255 255 255 / 0.7); box-shadow: inset 0 0 0 1px var(--line); font-size: 12px; font-weight: 500; }
+.vmw__state::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.vmw__state.is-ok { color: var(--good); }
+.vmw__state.is-warn { color: var(--avg); }
+.vmw__state.is-down { color: var(--poor); }
+
+#theas_monitor_question .vmw__label, .vmw__label { display: block; margin: 0; color: var(--faint); font: 500 10.5px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.vmw__muted { color: var(--muted); font-size: 12.5px; }
+
+.vmw__stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.vmw__stat { display: grid; gap: 2px; padding: 12px 14px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px var(--line); }
+.vmw__stat b { font-weight: 600; font-size: 26px; line-height: 1.1; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
+.vmw__stat small { color: var(--muted); font-size: 12px; }
+.vmw__stat small.is-up { color: var(--good); }
+.vmw__stat small.is-down { color: var(--poor); }
+
+.vmw__bars { display: flex; align-items: flex-end; gap: 2px; height: 40px; margin-top: -4px; }
+.vmw__bars span { display: flex; flex: 1; align-items: flex-end; height: 100%; }
+.vmw__bars i { width: 100%; border-radius: 2px; background: color-mix(in srgb, var(--olive) 55%, transparent); }
+.vmw__bars span:last-child i { background: var(--olive); }
+
+.vmw__scores { display: flex; flex-wrap: wrap; gap: 8px; }
+.vmw__scores > span { display: grid; flex: 1; gap: 1px; min-width: 80px; padding: 8px 12px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); }
+.vmw__scores b { font: 600 16px var(--mono); }
+.vmw__scores .is-good { color: var(--good); }
+.vmw__scores .is-avg { color: var(--avg); }
+.vmw__scores .is-poor { color: var(--poor); }
+
+.vmw__block { display: grid; gap: 6px; }
+.vmw__list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); }
+.vmw__list li:first-child { border-top: 0; }
+.vmw__list a { min-width: 0; overflow: hidden; color: var(--ink); text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
+.vmw__list a:hover { text-decoration: underline; }
+.vmw__list span { flex: none; color: var(--faint); font: 500 11.5px var(--mono); }
+.vmw__list--tickets a { font-weight: 500; }
+.vmw .vmw__pill { padding: 2px 8px; border-radius: 99px; background: rgb(26 22 20 / 0.06); font: 500 11.5px "Geist", sans-serif; }
+.vmw .vmw__pill.is-new, .vmw .vmw__pill.is-open { color: var(--avg); }
+.vmw .vmw__pill.is-answered { color: var(--good); background: color-mix(in srgb, var(--olive) 16%, transparent); }
+
+.vmw__ask { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+.vmw__ask textarea { width: 100%; min-height: 64px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); font: inherit; resize: vertical; box-shadow: none; }
+.vmw__ask textarea:focus, .vmw__ask select:focus { border-color: var(--ink); outline: none; box-shadow: none; }
+.vmw__row { display: flex; align-items: center; gap: 8px; }
+.vmw__ask select { min-height: 34px; padding: 0 28px 0 10px; border: 1px solid var(--line); border-radius: 99px; background-color: #fff; color: var(--ink); font: inherit; }
+.vmw__btn { margin-left: auto; padding: 8px 18px; border: 0; border-radius: 99px; background: var(--ink); color: var(--paper); font: 600 13px "Geist", sans-serif; cursor: pointer; }
+.vmw__btn:hover { background: #3a332f; }
+.vmw__btn:disabled { opacity: 0.5; cursor: default; }
+
+.vmw__portal { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--ink); color: var(--paper); text-decoration: none; }
+.vmw__portal:hover, .vmw__portal:focus { background: #3a332f; color: var(--paper); }
+.vmw__portal span:first-child { display: grid; }
+.vmw__portal small { color: rgb(247 246 242 / 0.7); font-size: 12px; }
+.vmw__portal > span:last-child { font-size: 18px; }

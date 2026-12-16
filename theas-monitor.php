@@ -29,6 +29,7 @@ require __DIR__ . '/gate.php';
 require __DIR__ . '/login.php';
 require __DIR__ . '/admin-menu.php';
 require __DIR__ . '/feedback.php';
+require __DIR__ . '/widget.php';
 require __DIR__ . '/site-editor.php';
 require __DIR__ . '/visits.php';
 require __DIR__ . '/insights.php';

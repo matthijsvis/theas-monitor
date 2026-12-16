@@ -371,7 +371,7 @@ function theas_monitor_settings_tab_meldingen(): void {
 	echo '<div class="vm-row">';
 	theas_monitor_switch( 'feedback_button', $feedback['button'], 'Balk op de website', 'Ingelogde gebruikers zien op de website een balk met <em>Live</em>, <em>Pagina bewerken</em> en <em>Iets melden</em> (met schermafbeelding en een gekozen element). Op een telefoon is het een klein rond knopje.' );
 	echo '</div><div class="vm-row">';
-	theas_monitor_switch( 'feedback_widget', $feedback['widget'], 'Vraag op het dashboard', 'De widget <em>Vraag aan Verymooi</em> op het dashboard van wp-admin.' );
+	theas_monitor_switch( 'feedback_widget', $feedback['widget'], 'Widget op het dashboard', 'De widget <em>Verymooi</em> op het dashboard van wp-admin: bezoekers, je vragen en een nieuwe vraag stellen.' );
 	echo '</div>';
 	theas_monitor_card_close();
 	theas_monitor_settings_save_bar();

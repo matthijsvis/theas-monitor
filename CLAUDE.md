@@ -13,8 +13,12 @@ github.com/matthijsvis/theas-monitor (branch `main`). Alle wijzigingen aan de pl
   `theas` het; herkend aan `theas_login_interim()`), uit te zetten met het filter `theas_monitor_login_style`.
   Gedeeld met de wachtwoordpagina: `assets/brand.css` (lettertypen, kleuren, icoontegel) en `assets/dots.js` (stippenveld
   met het icoon in het midden). Houd beide schermen gelijk.
-- `feedback.php`, `assets/feedback.js`: balk op de website (Live/Lokaal, *Pagina bewerken*, *Iets melden*) en widget
-  *Vraag aan Verymooi* in wp-admin; het dashboard haalt de meldingen op (`GET /feedback`, `POST /feedback/ack`).
+- `feedback.php`, `assets/feedback.js`: balk op de website (Live/Lokaal, *Pagina bewerken*, *Iets melden*); het
+  dashboard haalt de meldingen op (`GET /feedback`, `POST /feedback/ack`).
+- `widget.php`, `assets/widget.css` (vanaf 1.16.0): widget *Verymooi* op het dashboard van wp-admin (id nog
+  `theas_monitor_question`): bezoekers deze maand t.o.v. vorige maand, 30 dagen als balkjes, populairste pagina's, en
+  wat het dashboard meestuurt via `POST /dashboard` (optie `theas_monitor_dashboard`: stand, scores, klantomgeving,
+  vragen met hun stand, welke onderdelen de klant ziet), plus het formulier voor een nieuwe vraag.
 - `site-editor.php`, `assets/site-editor.js`: waarschuwing bij *Site bewerken* (blokthema's): alleen header en footer.
 - `visits.php`: bezoekers tellen zonder cookies (script in `wp_footer` → openbare route `POST /hit`; dagcodes in de tabel
   `{prefix}theas_monitor_visits`, totalen per dag in de optie `theas_monitor_visits`; veld `visits` in `/status`). Vanaf
